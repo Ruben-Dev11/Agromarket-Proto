@@ -1,0 +1,41 @@
+:root {
+  --bg-canvas: #FBF9F5;
+  --bg-surface: #FFFFFF;
+  --bg-muted: #F2EFE9;
+  --ink-primary: #1A2E22;
+  --ink-secondary: #4D6255;
+  --accent-forest: #245B3B;
+  --accent-forest-hover: #1B472D;
+  --accent-harvest: #C86D2D;
+  --accent-harvest-soft: #FDF2EA;
+  --border-soft: #E5E0D5;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.drawer-backdrop {
+  background-color: rgba(26, 46, 34, 0.36);
+  backdrop-filter: blur(2px);
+}
+
+.custom-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: #D6D0C4;
+  border-radius: 9999px;
+}

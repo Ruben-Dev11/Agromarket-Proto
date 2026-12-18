@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agroterra — Farm-to-Table & Farmer Dispatch Hub (Nicaragua)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#245B3B]/15 selection:text-[#1A2E22]">
+
+  <!-- Login Screen Overlay (User vs Admin Access) -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center px-4 py-10 bg-[#FBF9F5]">
+    <div class="w-full max-w-4xl bg-white rounded-3xl border border-[#E5E0D5] shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+      <!-- Left Brand Panel -->
+      <div class="lg:col-span-5 p-6 sm:p-8 bg-[#1A2E22] text-white flex flex-col justify-between space-y-6">
+        <div class="space-y-4">
+          <div class="inline-flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-[#245B3B] text-white flex items-center justify-center border border-white/15">
+              <i data-lucide="sprout" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <span class="font-bold text-lg tracking-tight block leading-none">Agroterra</span>
+              <span class="text-xs text-[#A8C3B2] block mt-0.5">Nicaragua Produce &amp; Dispatch</span>
+            </div>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight leading-snug">
+            Direct farm produce in Cordobas (C$) with User &amp; Admin access.
+          </h1>
+          <p class="text-xs sm:text-sm text-[#C8D9CE] leading-relaxed">
+            Shop fresh vegetables, fruits, chicken, beef, and pork priced for Nicaragua markets, or sign in as Admin to send and manage farm shipments.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-white/10 p-4 space-y-1.5 text-xs text-[#E2ECE6]">
+          <p class="font-semibold text-white">Local Market Pricing</p>
+          <p>Prices are displayed in Cordobas (C$) per libra, docena, or unidad based on Nicaragua market benchmarks.</p>
+        </div>
+      </div>
+
+      <!-- Right Role Selector & Sign-In Form -->
+      <div class="lg:col-span-7 p-6 sm:p-8 lg:p-10 space-y-6">
+        <div class="space-y-1">
+          <h2 class="text-xl font-bold text-[#1A2E22]">Sign In to Agroterra</h2>
+          <p class="text-xs sm:text-sm text-[#4D6255]">Choose an access portal below—User for buying produce, or Admin for farmer dispatch and shipment control.</p>
+        </div>
+
+        <!-- Role Access Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            id="role-card-user"
+            type="button"
+            class="p-4 rounded-2xl border-2 text-left transition space-y-1.5"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-[#1A2E22]">User Access</span>
+              <i data-lucide="shopping-basket" class="w-4 h-4 text-[#245B3B]"></i>
+            </div>
+            <p class="text-xs text-[#4D6255]">Browse produce catalog, filter categories, and place basket orders.</p>
+          </button>
+
+          <button
+            id="role-card-admin"
+            type="button"
+            class="p-4 rounded-2xl border-2 text-left transition space-y-1.5"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-[#1A2E22]">Admin Access</span>
+              <i data-lucide="shield-check" class="w-4 h-4 text-[#C86D2D]"></i>
+            </div>
+            <p class="text-xs text-[#4D6255]">Submit farmer product shipments, choose photos, and update dispatch status.</p>
+          </button>
+        </div>
+
+        <form id="login-form" class="space-y-4" novalidate>
+          <div>
+            <label for="login-email" class="block text-xs font-semibold text-[#1A2E22] mb-1">Account Email or Name *</label>
+            <input
+              id="login-email"
+              type="text"
+              required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E0D5] bg-[#FBF9F5] text-sm text-[#1A2E22] focus:outline-none focus:ring-2 focus:ring-[#245B3B]/30 focus:border-[#245B3B]"
+            />
+          </div>
+
+          <div>
+            <label for="login-password" class="block text-xs font-semibold text-[#1A2E22] mb-1">Passcode / Access Key *</label>
+            <input
+              id="login-password"
+              type="password"
+              required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E0D5] bg-[#FBF9F5] text-sm text-[#1A2E22] focus:outline-none focus:ring-2 focus:ring-[#245B3B]/30 focus:border-[#245B3B]"
+            />
+          </div>
+
+          <p id="login-error-msg" class="text-xs font-semibold text-[#C86D2D] hidden"></p>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-1">
+            <button
+              type="submit"
+              class="flex-1 py-2.5 px-4 rounded-xl bg-[#245B3B] hover:bg-[#1B472D] text-white text-sm font-semibold transition inline-flex items-center justify-center gap-2"
+            >
+              <i data-lucide="log-in" class="w-4 h-4"></i>
+              <span id="login-submit-label">Continue as User</span>
+            </button>
+            <button
+              id="quick-user-btn"
+              type="button"
+              class="py-2.5 px-3.5 rounded-xl bg-[#F2EFE9] hover:bg-[#E7E2D8] text-[#1A2E22] text-xs font-semibold transition"
+            >
+              Demo User
+            </button>
+            <button
+              id="quick-admin-btn"
+              type="button"
+              class="py-2.5 px-3.5 rounded-xl bg-[#FDF2EA] hover:bg-[#F9E4D4] text-[#C86D2D] text-xs font-semibold transition"
+            >
+              Demo Admin
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Application Shell (Shown After Sign-In) -->
+  <div id="app-shell" class="min-h-screen flex flex-col hidden">
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-[#FBF9F5]/95 backdrop-blur border-b border-[#E5E0D5]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-[#245B3B] text-white flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="sprout" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <span class="font-bold text-base sm:text-lg tracking-tight text-[#1A2E22] block leading-none truncate">Agroterra</span>
+            <span id="session-role-badge" class="text-[11px] text-[#4D6255] hidden sm:block mt-0.5 truncate">User Portal</span>
+          </div>
+        </div>
+
+        <!-- Mode Switcher (User Storefront vs Admin Farmer Dispatch) -->
+        <nav aria-label="Application mode" class="flex items-center bg-[#F2EFE9] p-1 rounded-xl border border-[#E5E0D5]">
+          <button
+            id="tab-buyer"
+            type="button"
+            class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <i data-lucide="shopping-basket" class="w-4 h-4"></i>
+            <span>Buy Produce</span>
+          </button>
+          <button
+            id="tab-farmer"
+            type="button"
+            class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <i data-lucide="truck" class="w-4 h-4"></i>
+            <span>Admin Dispatch</span>
+          </button>
+        </nav>
+
+        <!-- Right Actions: Basket / Shipments Drawer + Switch / Sign Out -->
+        <div class="flex items-center gap-2">
+          <button
+            id="open-drawer-btn"
+            type="button"
+            class="relative inline-flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl bg-white hover:bg-[#F2EFE9] border border-[#E5E0D5] text-xs sm:text-sm font-semibold text-[#1A2E22] transition shadow-xs"
+          >
+            <i id="drawer-trigger-icon" data-lucide="shopping-bag" class="w-4 h-4 text-[#245B3B]"></i>
+            <span id="drawer-trigger-label" class="hidden md:inline">Basket</span>
+            <span
+              id="drawer-badge"
+              class="px-2 py-0.5 rounded-full text-xs font-bold bg-[#245B3B] text-white tabular-nums"
+            >0</span>
+          </button>
+          <button
+            id="logout-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F2EFE9] hover:bg-[#E7E2D8] text-xs sm:text-sm font-semibold text-[#1A2E22] transition"
+          >
+            <i data-lucide="log-out" class="w-4 h-4 text-[#4D6255]"></i>
+            <span class="hidden sm:inline">Sign Out</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+      <!-- BUYER VIEW -->
+      <section id="buyer-view" class="space-y-8">
+        <!-- Compact Hero Banner -->
+        <div class="relative overflow-hidden rounded-2xl border border-[#E5E0D5] bg-white shadow-xs">
+          <div class="grid grid-cols-1 lg:grid-cols-12 items-center">
+            <div class="lg:col-span-7 p-6 sm:p-8 lg:p-10 space-y-4">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FDF2EA] text-[#C86D2D] text-xs font-semibold">
+                <i data-lucide="sun" class="w-3.5 h-3.5"></i>
+                <span>Nicaragua Farm Harvest &bull; Prices in Cordobas (C$)</span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#1A2E22] leading-tight">
+                Fresh vegetables, fruits, chicken, beef, and pork straight from local farms.
+              </h1>
+              <p class="text-sm sm:text-base text-[#4D6255] max-w-2xl leading-relaxed">
+                Browse seasonal produce and meats from Nicaraguan growers, filter by category, and build your order in Cordobas (C$).
+              </p>
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  id="hero-browse-btn"
+                  type="button"
+                  class="px-4 py-2.5 rounded-xl bg-[#245B3B] hover:bg-[#1B472D] text-white text-sm font-semibold transition inline-flex items-center gap-2"
+                >
+                  <span>Shop Today's Harvest</span>
+                  <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                </button>
+                <button
+                  id="hero-switch-farmer-btn"
+                  type="button"
+                  class="px-4 py-2.5 rounded-xl bg-[#F2EFE9] hover:bg-[#E7E2D8] text-[#1A2E22] text-sm font-semibold transition inline-flex items-center gap-2"
+                >
+                  <i data-lucide="package-plus" class="w-4 h-4 text-[#C86D2D]"></i>
+                  <span>Open Admin Dispatch</span>
+                </button>
+              </div>
+            </div>
+            <div class="lg:col-span-5 h-56 sm:h-64 lg:h-full min-h-[240px] relative bg-[#F2EFE9]">
+              <img
+                src="assets/hero-harvest.jpg"
+                alt="Fresh harvest baskets with vegetables, fruits, and grains on a farm table"
+                class="w-full h-full object-cover max-w-full"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div id="catalog-section" class="bg-white rounded-2xl border border-[#E5E0D5] p-4 sm:p-5 shadow-xs space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <!-- Category Pills -->
+            <div id="category-filters" class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
+              <button data-category="All" type="button" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">All Produce</button>
+              <button data-category="Vegetables" type="button" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">Vegetables</button>
+              <button data-category="Fruits" type="button" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">Fruits</button>
+              <button data-category="Chicken & Poultry" type="button" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">Chicken &amp; Poultry</button>
+              <button data-category="Beef & Meat" type="button" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">Beef &amp; Meat</button>
+              <button data-category="Pork & Meat" type="button" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">Pork &amp; Meat</button>
+              <button data-category="Dairy & Eggs" type="button" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">Dairy &amp; Eggs</button>
+              <button data-category="Grains & Honey" type="button" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">Grains &amp; Honey</button>
+            </div>
+
+            <!-- Search & Sort -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <div class="relative flex-1 sm:w-64">
+                <i data-lucide="search" class="w-4 h-4 text-[#4D6255] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                  id="search-input"
+                  type="text"
+                  placeholder="Search crop, farm, or zone..."
+                  class="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E5E0D5] bg-[#FBF9F5] text-sm text-[#1A2E22] placeholder-[#4D6255]/70 focus:outline-none focus:ring-2 focus:ring-[#245B3B]/30 focus:border-[#245B3B]"
+                />
+              </div>
+              <select
+                id="sort-select"
+                aria-label="Sort produce"
+                class="px-3 py-2 rounded-xl border border-[#E5E0D5] bg-[#FBF9F5] text-sm font-medium text-[#1A2E22] focus:outline-none focus:ring-2 focus:ring-[#245B3B]/30 focus:border-[#245B3B]"
+              >
+                <option value="featured">Sort: Freshness &amp; Featured</option>
+                <option value="price-asc">Price (C$): Low to High</option>
+                <option value="price-desc">Price (C$): High to Low</option>
+                <option value="stock-desc">Available Stock: High to Low</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-[#4D6255] pt-1 border-t border-[#E5E0D5]/70">
+            <span id="results-summary" class="font-medium">Showing produce items</span>
+            <button id="reset-filters-btn" type="button" class="text-[#245B3B] hover:underline font-semibold hidden">Reset filters</button>
+          </div>
+        </div>
+
+        <!-- Produce Grid -->
+        <div id="produce-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+        <!-- Empty Catalog State -->
+        <div id="empty-catalog-state" class="hidden bg-white rounded-2xl border border-[#E5E0D5] p-10 text-center space-y-3">
+          <div class="w-12 h-12 rounded-full bg-[#F2EFE9] text-[#4D6255] flex items-center justify-center mx-auto">
+            <i data-lucide="search-x" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-base font-bold text-[#1A2E22]">No farm products match your filter</h3>
+          <p class="text-sm text-[#4D6255] max-w-md mx-auto">Try clearing your search term or switching back to All Produce to view every active harvest listing.</p>
+          <button id="empty-reset-btn" type="button" class="px-4 py-2 rounded-xl bg-[#245B3B] text-white text-sm font-semibold hover:bg-[#1B472D] transition">
+            Show All Produce
+          </button>
+        </div>
+      </section>
+
+      <!-- FARMER / ADMIN DISPATCH VIEW -->
+      <section id="farmer-view" class="hidden space-y-8">
+        <!-- Admin Access Lock Banner When Signed In as Regular User -->
+        <div id="admin-lock-banner" class="hidden bg-white rounded-2xl border border-[#E5E0D5] p-8 text-center space-y-4 shadow-xs">
+          <div class="w-12 h-12 rounded-full bg-[#FDF2EA] text-[#C86D2D] flex items-center justify-center mx-auto">
+            <i data-lucide="lock" class="w-6 h-6"></i>
+          </div>
+          <h2 class="text-xl font-bold text-[#1A2E22]">Admin Access Required for Farmer Dispatch</h2>
+          <p class="text-sm text-[#4D6255] max-w-lg mx-auto">
+            You are signed in with <strong>User Access</strong>. Switch to an <strong>Admin Access</strong> session to publish new farm shipments and advance dispatch statuses.
+          </p>
+          <button
+            id="switch-to-admin-login-btn"
+            type="button"
+            class="px-5 py-2.5 rounded-xl bg-[#245B3B] hover:bg-[#1B472D] text-white text-sm font-semibold transition inline-flex items-center gap-2"
+          >
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>Sign In as Admin</span>
+          </button>
+        </div>
+
+        <!-- Admin Dispatch Workspace -->
+        <div id="admin-dispatch-panel" class="space-y-8">
+          <!-- Farmer Header & Summary KPIs -->
+          <div class="bg-white rounded-2xl border border-[#E5E0D5] p-6 sm:p-8 shadow-xs space-y-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#E5E0D5] pb-5">
+              <div class="space-y-1">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#245B3B]/10 text-[#245B3B] text-xs font-semibold">
+                  <i data-lucide="tractor" class="w-3.5 h-3.5"></i>
+                  <span>Admin Supply &amp; Shipment Console</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#1A2E22]">
+                  Send Farm Product &amp; Manage Harvest Listings
+                </h1>
+                <p class="text-sm text-[#4D6255] max-w-2xl">
+                  Submit a new shipment batch into the active market catalog and schedule cold-chain or collection hub dispatch in Cordobas (C$).
+                </p>
+              </div>
+              <button
+                id="farmer-view-shipments-btn"
+                type="button"
+                class="self-start lg:self-auto px-4 py-2.5 rounded-xl bg-[#F2EFE9] hover:bg-[#E7E2D8] text-[#1A2E22] text-sm font-semibold transition inline-flex items-center gap-2"
+              >
+                <i data-lucide="clipboard-list" class="w-4 h-4 text-[#245B3B]"></i>
+                <span>View Dispatch Queue (<span id="farmer-queue-count" class="tabular-nums">0</span>)</span>
+              </button>
+            </div>
+
+            <!-- 3 Live KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="p-4 rounded-xl bg-[#FBF9F5] border border-[#E5E0D5]">
+                <p class="text-xs font-medium text-[#4D6255]">Active Marketplace Listings</p>
+                <p id="kpi-listings-count" class="text-2xl font-bold text-[#1A2E22] mt-1 tabular-nums">0</p>
+                <p class="text-xs text-[#245B3B] mt-1 font-medium">Live for buyer ordering</p>
+              </div>
+              <div class="p-4 rounded-xl bg-[#FBF9F5] border border-[#E5E0D5]">
+                <p class="text-xs font-medium text-[#4D6255]">Scheduled Dispatch Volume</p>
+                <p id="kpi-dispatch-units" class="text-2xl font-bold text-[#1A2E22] mt-1 tabular-nums">0 units</p>
+                <p class="text-xs text-[#C86D2D] mt-1 font-medium">Queued across collection hubs</p>
+              </div>
+              <div class="p-4 rounded-xl bg-[#FBF9F5] border border-[#E5E0D5]">
+                <p class="text-xs font-medium text-[#4D6255]">Estimated Payout Value</p>
+                <p id="kpi-payout-value" class="text-2xl font-bold text-[#1A2E22] mt-1 tabular-nums">C$0.00</p>
+                <p class="text-xs text-[#4D6255] mt-1">Based on submitted lot rates</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Two-Column Farmer Workspace -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Submit New Farm Product Shipment Form -->
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-[#E5E0D5] p-6 shadow-xs">
+              <h2 class="text-lg font-bold text-[#1A2E22] mb-1">Submit Farm Product Shipment</h2>
+              <p class="text-xs text-[#4D6255] mb-5">Publishing a shipment immediately adds the batch to the buyer catalog and logs a dispatch manifest.</p>
+
+              <form id="farmer-shipment-form" class="space-y-4" novalidate>
+                <div>
+                  <label for="farm-name" class="block text-xs font-semibold text-[#1A2E22] mb-1">Farm / Grower Name *</label>
+                  <input
+                    id="farm-name"
+                    type="text"
+                    required
+                    placeholder="e.g., Finca El Mirador"
+                    class="w-full px-3.5 py-2 rounded-xl border border-[#E5E0D5] bg-[#FBF9F5] text-sm text-[#1A2E22] focus:outline-none focus:ring-2 focus:ring-[#245B3B]/30 focus:border-[#245B3B]"
+                  />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="product-name" class="block text-xs font-semibold text-[#1A2E22] mb-1">Product Name *</label>
+                    <input
+                      id="product-name"
+                      type="text"
+                      required
+                      placeholder="e.g., Pechuga de Pollo"
+                      class="w-full px-3.5 py-2 rounded-xl border border-[#E5E0D5] bg-[#FBF9F5] text-sm text-[#1A2E22] focus:outline-none focus:ring-2 focus:ring-[#245B3B]/30 focus:border-[#245B3B]"
+                    />
+                  </div>
+                  <div>
+                    <label for="product-category" class="block text-xs font-semibold text-[#1A2E22] mb-1">Category *</label>
+                    <select
+                      id="product-category"
+                      class="w-full px-3.5 py-2 rounded-xl border border-[#E5E0D5] bg-[#FBF9F5] text-sm text-[#1A2E22] focus:outline-none focus:ring-2 focus:ring-[#245B3B]/30 focus:border-[#245B3B]"
+                    >
+                      <option value="Vegetables">Vegetables</option>
+                      <option value="Fruits">Fruits</option>
+                      <option value="Chicken & Poultry">Chicken &amp; Poultry</option>
+                      <option value="Beef & Meat">Beef &amp; Meat</option>
+                      <option value="Pork & Meat">Pork &amp; Meat</option>
+                      <option value="Dairy & Eggs">Dairy &amp; Eggs</option>
+                      <option value="Grains & Honey">Grains &amp; Honey</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label for="product-price" class="block text-xs font-semibold text-[#1A2E22] mb-1">Unit Price (C$) *</label>
+                    <input
+                      id="product-price"
+                      type="number"
+                      step="0.01"
+                      min="1"
+                      required
+                      placeholder="75.80"
+                      class="w-full px-3.5 py-2 rounded-xl border border-[#E5E0D5] bg-[#FBF9F5] text-sm text-[#1A2E22] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#245B3B]/30 focus:border-[#245B3B]"
+                    />
+                  </div>
+                  <div>
+                    <label for="product-unit" class="block text-xs font-semibold text-[#1A2E22] mb-1">Unit Label *</label>
+                    <input
+                      id="product-unit"
+                      type="text"
+                      required
+                      placeholder="libra, docena, unidad"
+                      class="w-full px-3.5 py-2 rounded-xl border border-[#E5E0D5] bg-[#FBF9F5] text-sm text-[#1A2E22] focus:outline-none focus:ring-2 focus:ring-[#245B3B]/30 focus:border-[#245B3B]"
+                    />
+                  </div>
+                  <div>
+                    <label for="product-quantity" class="block text-xs font-semibold text-[#1A2E22] mb-1">Quantity *</label>
+                    <input
+                      id="product-quantity"
+                      type="number"
+                      min="1"
+                      step="1"
+                      required
+                      placeholder="50"
+                      class="w-full px-3.5 py-2 rounded-xl border border-[#E5E0D5] bg-[#FBF9F5] text-sm text-[#1A2E22] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#245B3B]/30 focus:border-[#245B3B]"
+                    />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="harvest-date" class="block text-xs font-semibold text-[#1A2E22] mb-1">Harvest / Pack Date *</label>
+                    <input
+                      id="harvest-date"
+                      type="date"
+                      required
+                      class="w-full px-3.5 py-2 rounded-xl border border-[#E5E0D5] bg-[#FBF9F5] text-sm text-[#1A2E22] focus:outline-none focus:ring-2 focus:ring-[#245B3B]/30 focus:border-[#245B3B]"
+                    />
+                  </div>
+                  <div>
+                    <label for="delivery-method" class="block text-xs font-semibold text-[#1A2E22] mb-1">Dispatch Method *</label>
+                    <select
+                      id="delivery-method"
+                      class="w-full px-3.5 py-2 rounded-xl border border-[#E5E0D5] bg-[#FBF9F5] text-sm text-[#1A2E22] focus:outline-none focus:ring-2 focus:ring-[#245B3B]/30 focus:border-[#245B3B]"
+                    >
+                      <option value="Cold-Chain Truck">Cold-Chain Truck</option>
+                      <option value="Regional Hub Drop-Off">Regional Hub Drop-Off</option>
+                      <option value="Direct Farm Pickup">Direct Farm Pickup</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="origin-zone" class="block text-xs font-semibold text-[#1A2E22] mb-1">Origin Zone / Collection Hub *</label>
+                  <input
+                    id="origin-zone"
+                    type="text"
+                    required
+                    placeholder="e.g., Mercado El Mayoreo Hub"
+                    class="w-full px-3.5 py-2 rounded-xl border border-[#E5E0D5] bg-[#FBF9F5] text-sm text-[#1A2E22] focus:outline-none focus:ring-2 focus:ring-[#245B3B]/30 focus:border-[#245B3B]"
+                  />
+                </div>
+
+                <div>
+                  <label for="product-photo-preset" class="block text-xs font-semibold text-[#1A2E22] mb-1">Product Photo Preset</label>
+                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                    <select
+                      id="product-photo-preset"
+                      class="sm:col-span-8 px-3.5 py-2 rounded-xl border border-[#E5E0D5] bg-[#FBF9F5] text-sm text-[#1A2E22] focus:outline-none focus:ring-2 focus:ring-[#245B3B]/30 focus:border-[#245B3B]"
+                    >
+                      <option value="auto">Auto-Match by Category</option>
+                      <option value="tomatoes-greens">Heirloom Tomatoes &amp; Greens Crate</option>
+                      <option value="carrots-peppers">Carrots &amp; Rainbow Peppers</option>
+                      <option value="onions-potatoes">Onions, Potatoes &amp; Chiltomas</option>
+                      <option value="citrus-mangoes">Orchard Citrus, Mangoes &amp; Berries</option>
+                      <option value="bananas-papayas">Ripe Bananas, Papayas &amp; Pineapple</option>
+                      <option value="apples">Crisp Gala &amp; Granny Smith Apples</option>
+                      <option value="chicken-cuts">Fresh Farm Chicken Cuts</option>
+                      <option value="beef-cuts">Fresh Farm Beef Cuts</option>
+                      <option value="pork-cuts">Fresh Farm Pork Cuts</option>
+                      <option value="eggs">Pasture-Raised Farm Eggs</option>
+                      <option value="honey-grains">Wildflower Honey &amp; Heirloom Grains</option>
+                    </select>
+                    <div class="sm:col-span-4 aspect-[4/3] rounded-xl overflow-hidden border border-[#E5E0D5] bg-[#F2EFE9]">
+                      <img
+                        id="shipment-photo-preview"
+                        src="assets/prod-tomatoes-greens.jpg"
+                        alt="Selected shipment product photo preview"
+                        class="w-full h-full object-cover max-w-full"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <p id="form-error-msg" class="text-xs font-semibold text-[#C86D2D] hidden"></p>
+
+                <button
+                  type="submit"
+                  class="w-full py-2.5 px-4 rounded-xl bg-[#245B3B] hover:bg-[#1B472D] text-white text-sm font-semibold transition inline-flex items-center justify-center gap-2 shadow-xs"
+                >
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                  <span>Publish Shipment &amp; List Produce</span>
+                </button>
+              </form>
+            </div>
+
+            <!-- Incoming & Scheduled Shipments Table -->
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-[#E5E0D5] p-6 shadow-xs space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-lg font-bold text-[#1A2E22]">Shipment Dispatch Manifest</h2>
+                  <p class="text-xs text-[#4D6255]">Advance shipment status as loads move from scheduled to delivered.</p>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-[#E5E0D5] text-[11px] font-semibold uppercase tracking-wider text-[#4D6255]">
+                      <th class="py-2.5 pr-3">Batch &amp; Crop</th>
+                      <th class="py-2.5 px-2">Qty</th>
+                      <th class="py-2.5 px-2">Dispatch</th>
+                      <th class="py-2.5 px-2">Status</th>
+                      <th class="py-2.5 pl-2 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="shipments-tbody" class="divide-y divide-[#E5E0D5]/70 text-xs sm:text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Slide-Over Drawer (Buyer Basket or Admin Dispatch Summary) -->
+  <div id="drawer-overlay" class="fixed inset-0 z-40 hidden">
+    <div id="drawer-backdrop" class="fixed inset-0 drawer-backdrop"></div>
+    <aside
+      id="drawer-panel"
+      aria-label="Slide-over panel"
+      class="fixed top-0 right-0 h-full w-full max-w-md bg-white border-l border-[#E5E0D5] shadow-2xl z-50 flex flex-col"
+    >
+      <div class="px-5 py-4 border-b border-[#E5E0D5] flex items-center justify-between bg-[#FBF9F5]">
+        <div class="flex items-center gap-2">
+          <i id="drawer-header-icon" data-lucide="shopping-bag" class="w-5 h-5 text-[#245B3B]"></i>
+          <h2 id="drawer-title" class="text-base font-bold text-[#1A2E22]">Your Produce Basket</h2>
+        </div>
+        <button
+          id="close-drawer-btn"
+          type="button"
+          aria-label="Close panel"
+          class="p-1.5 rounded-lg text-[#4D6255] hover:text-[#1A2E22] hover:bg-[#F2EFE9] transition"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="drawer-body" class="flex-1 overflow-y-auto custom-scroll p-5 space-y-4"></div>
+
+      <div id="drawer-footer" class="p-5 border-t border-[#E5E0D5] bg-[#FBF9F5] space-y-3"></div>
+    </aside>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast-banner"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-[#1A2E22] text-white px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2.5"
+  >
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-[#86EFAC] shrink-0"></i>
+    <span id="toast-message">Updated</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
